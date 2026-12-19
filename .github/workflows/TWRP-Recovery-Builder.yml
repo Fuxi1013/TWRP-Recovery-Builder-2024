@@ -160,8 +160,10 @@ jobs:
         cd workspace
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
-        lunch ${{ env.DEVICE_MAKEFILE }}-eng && make clean && make ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
-        echo "Done building your ${{ github.event.inputs.BUILD_TARGET }}.img"
+        # AOSP's `make clean` can fail with:
+        #   Failed to remove file "out/.module_paths": directory not empty
+        # Use rm -rf out instead, as AOSP's own builders do.
+        lunch ${{ env.DEVICE_MAKEFILE }}-eng && rm -rf out && make ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
     - name: Upload arm32 FBE files
       if: always()
       uses: actions/upload-artifact@v4
