@@ -162,6 +162,15 @@ jobs:
         export ALLOW_MISSING_DEPENDENCIES=true
         lunch ${{ env.DEVICE_MAKEFILE }}-eng && make clean && make ${{ github.event.inputs.BUILD_TARGET }}image -j$(nproc --all)
         echo "Done building your ${{ github.event.inputs.BUILD_TARGET }}.img"
+    - name: Upload arm32 FBE files
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: a02-arm32-fbe
+        path: |
+          workspace/out/target/product/a02/ramdisk-recovery.img
+          workspace/out/target/product/a02/system/lib/libtwrpfscrypt.so
+        if-no-files-found: warn
       
     - name: Set Build Date # Output will be use in Release
       run: |
